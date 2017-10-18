@@ -1,19 +1,19 @@
 # Integration in Minisat SAT solver
 
-We present here, an example of integration of cosy in Minisat SAT solver.
-It will be divide in three parts:
+Here, we show how cosy is integrated to the Minisat SAT solver. 
+It needs the three following parts:
 
-* Creation of Adapter to allow communication between CDCL solver and cosy
-* Initialisation and configuration of cosy
-* Call API of cosy in the solver
+* The creation of Adapter to allow communication between MiniSAT and cosy.
+* The initialisation and configuration of cosy.
+* The calls of the APIs of cosy in MinisSAT.
 
-### Creation of the adapter
+### Creation of the adapter.
 
-cosy has it [internal representation](Internal.md) of variables, literals and
-clauses. Hence, its integration within Minisat needs the implementation of
+cosy has it [internal representation](see Internal.md) of variables, literals and
+clauses. Hence, its integration within MiniSAT needs the implementation of
 a simple adapter whose declaration is given here ``` include/cosy/LiteralAdapter.h```
 
-Here the implementation of this interface:
+Here is the implementation of this interface:
 
 ```
 namespace Minisat {
@@ -35,12 +35,12 @@ class MinisatLiteralAdapter : public cosy::LiteralAdapter<Minisat::Lit>
 }
 ```
 
-Full code of this adapter is available at ```adapters/MinisatLiteralAdapter.h```
+The full code of this adapter is available at ```adapters/MinisatLiteralAdapter.h```
 
-### Initialisation and Configuration of cosy
+### Initialisation and Configuration of cosy.
 
 
-Declare the symmetry controller in solver header (```core/Solver.h```)
+Declare the symmetry controller in the solver header (```core/Solver.h```)
 ```
     std::unique_ptr<cosy::SymmetryController<Lit>> symmetry;
 ```
@@ -52,14 +52,14 @@ Create the adapter in the main file (```core/Main.cc```)
             (new MinisatLiteralAdapter());
 ```
 
-Allocate the symmetry controller with the adapter and number of variables
- in the CNF instances.
+Create the symmetry controller with the adapter and the number of variables
+ in the CNF instances as parameters.
 ```
         S.symmetry = std::unique_ptr<cosy::SymmetryController<Minisat::Lit>>
             (new cosy::SymmetryController<Minisat::Lit>(S.nVars(), adapter));
 ```
 
-Initialize the symmetry controller with cnf instance and symmetry generator
+Initialize the symmetry controller with the CNF instance and a symmetry generators
 file.
 ```
         std::string symmetry_file = std::string(sym_file);
@@ -70,7 +70,7 @@ file.
 
 ```
 
-Before stating to compute CDCL solver configure the symmetry controller
+Before stating to compute CDCL solver, configure the symmetry controller
 (file ```core/Solver.cc```)
 
 ```
@@ -84,9 +84,9 @@ lbool Solver::solve_()
     }
 ```
 
-### Call cosy API
+### Call of the cosy library APIs. 
 
-cosy API uses 4 functions:
+cosy API has 4 functions:
 
 * ```updateNotify``` - symmetry controller update permutations status on
 affection action of solver
@@ -95,7 +95,7 @@ cancel action  of solver
 * ```isNotLexLeader``` - solver asks symmetry controller if the current assigment is a possible lex-leader.
 * ```generateEsbp``` - symmetry controller generate an effective symmetry breaking predicates (esbp) to avoid exploring isomorphic search space.
 
-When LexLeaderForcing is active, solver need to call also:
+When LexLeaderForcing is actived, the solver needs to call also:
 
 * ```canForceLexLeader``` - solver asks symmetry controller if it can force
 lex-leader
@@ -187,6 +187,5 @@ CRef Solver::propagate() {
 
 ```
 
+The last point is to link your solver with libcosy.
 
-The only thing you need is to link your solver with libcosy.
-That's all there is to it !
